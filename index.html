@@ -488,7 +488,9 @@
     future:     { label: "Future",          action: "trends",     text: "What's next? Show me the trends shaping the future." },
     gigs:       { label: "Gigs",            action: "gigs",       text: "Show me the projects you've worked on." },
     milestones: { label: "Milestones",      action: "milestones", text: "Show me the milestones that have marked your path." },
-    personal:   { label: "Personal",        action: "whatsapp",   text: "Hi! I'd love to get in touch with you personally. Can we talk?" },
+    playground: { label: "Playground",       action: "link",       text: "Show me your web experiments.",
+                  url: "https://playground.bonafont.dev", opening: "Opening Playground…" },
+    personal:   { label: "Contact",         action: "whatsapp",   text: "Hi! I'd love to get in touch with you personally. Can we talk?" },
     offer:      { label: "Offer a job",     action: "whatsapp",   text: "Hi! I have a job opportunity I'd like to offer you. Can we talk?" },
     ask:        { label: "Ask for a job",   action: "whatsapp",   text: "Hi! I'm looking for work. Is there a chance to join your team?" },
     mwc:        { label: "MWC tours",       action: "mwc",        text: "Show me your MWC tours, year by year." },
@@ -496,7 +498,7 @@
                   url: "https://dilemas.bonafont.dev", opening: "Opening UXccenture Song…" }
   };
 
-  const INITIAL      = ["future", "gigs", "milestones", "personal"];
+  const INITIAL      = ["future", "gigs", "milestones", "playground", "personal"];
   const AFTER_FUTURE = ["mwc", "uxsong"];   /* apareixen en clicar el prompt Future */
   const AFTER_GIGS   = ["offer", "ask"];    /* apareixen després de mostrar els Gigs */
 
