@@ -381,46 +381,86 @@
   .caption b { display: block; font-weight: 500; color: var(--fg); }
   .caption .meta { display: block; color: var(--muted); font-size: .88rem; }
 
-  /* ---------- Milestones ---------- */
-  .milestones { list-style: none; margin-top: 1rem; width: min(640px, 100%); }
-  .milestones li {
-    display: grid;
-    grid-template-columns: clamp(5rem, 15vw, 7.5rem) 1fr;
-    gap: 0 1.25rem;
-    align-items: baseline;
-    padding: 1.1rem 0;
-    border-top: 1px solid var(--line);
-    animation: rise .7s var(--ease) calc(var(--i) * .12s) both;
+  /* ---------- Carrusel horitzontal (Gigs, Playground, Milestones) ---------- */
+  .deck { width: 100%; margin: 1rem auto 0; }
+  .deck-head { display: flex; align-items: center; justify-content: center; gap: .9rem; margin-bottom: 1rem; text-align: left; }
+  .deck-head strong { display: block; font-family: "Oswald", sans-serif; font-weight: 500; font-size: 1.25rem; letter-spacing: .04em; }
+  .deck-head .meta { display: block; color: var(--muted); font-size: .95rem; margin-top: .1rem; }
+
+  .carousel { position: relative; }
+  .track {
+    position: relative;
+    display: flex;
+    gap: .9rem;
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    overscroll-behavior-x: contain;
+    scrollbar-width: none;
+    padding: .15rem .15rem 1rem;
+    text-align: left;
   }
-  .milestones li:last-child { border-bottom: 1px solid var(--line); }
-  .milestones .year { font-family: "Oswald", sans-serif; font-weight: 700; font-size: clamp(2.2rem, 6vw, 3.2rem); line-height: 1; letter-spacing: -.01em; }
-  .milestones .year.none { opacity: .35; }
-  .milestones .name { display: block; font-family: "Oswald", sans-serif; font-weight: 500; font-size: 1.25rem; letter-spacing: .03em; line-height: 1.25; }
-  .milestones .note { display: block; color: var(--muted); font-size: 1rem; margin-top: .25rem; }
+  .track::-webkit-scrollbar { display: none; }
+  .track.top { align-items: flex-start; }
+  .track:focus-visible { outline: 2px solid var(--fg); outline-offset: 2px; }
+  .track > * { flex: 0 0 min(340px, 80vw); min-width: 0; scroll-snap-align: start; }
+  .track > .mcard { flex-basis: min(290px, 78vw); }
+
+  .car-nav {
+    position: absolute; top: calc(50% - 30px); z-index: 2;
+    width: 42px; height: 42px; display: grid; place-items: center;
+    border-radius: 50%; border: 1px solid rgba(255, 255, 255, .45);
+    background: rgba(0, 0, 0, .68); color: var(--fg); cursor: pointer;
+    transition: opacity .25s ease, background .25s ease, color .25s ease;
+  }
+  .car-nav svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+  .car-nav.prev { left: 6px; }
+  .car-nav.next { right: 6px; }
+  .car-nav:hover:not(:disabled) { background: var(--fg); color: var(--bg); }
+  .car-nav:focus-visible { outline: 2px solid var(--fg); outline-offset: 3px; }
+  .car-nav:disabled { opacity: 0; pointer-events: none; }
+
+  .car-count {
+    text-align: center; color: var(--muted);
+    font-family: "Oswald", sans-serif; font-weight: 500; font-size: .85rem; letter-spacing: .1em;
+  }
+
+  .deck .post {
+    background: rgba(8, 8, 8, .78);
+    -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px);
+    border: 1px solid var(--line);
+    animation-delay: calc(min(var(--i), 6) * .08s);
+  }
+  .deck .post:last-child { border: 1px solid var(--line); }
+  .deck .media img, .deck .media video { object-fit: contain; background: #0b0b0b; }
+  .deck .tile-title { font-size: clamp(1.8rem, 7vw, 2.6rem); overflow-wrap: anywhere; }
+
+  /* Cards de Milestones */
+  .mcard {
+    display: flex; flex-direction: column; gap: .2rem;
+    padding: 1.2rem 1.1rem 1.3rem;
+    background: rgba(8, 8, 8, .78);
+    -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px);
+    border: 1px solid var(--line);
+    animation: rise .7s var(--ease) calc(min(var(--i), 6) * .08s) both;
+  }
+  .mkind { font-family: "Oswald", sans-serif; font-weight: 500; font-size: .75rem; letter-spacing: .14em; text-transform: uppercase; color: var(--muted); }
+  .mcard .year { font-family: "Oswald", sans-serif; font-weight: 700; font-size: 3rem; line-height: 1; letter-spacing: -.01em; margin-top: .3rem; }
+  .mcard .when { color: var(--muted); font-size: .9rem; }
+  .mcard .name { font-family: "Oswald", sans-serif; font-weight: 500; font-size: 1.2rem; letter-spacing: .02em; line-height: 1.25; margin-top: .8rem; }
+  .mcard .note { color: var(--muted); font-size: .95rem; line-height: 1.4; }
 
   .details {
-    display: grid;
-    grid-template-columns: auto 1fr;
-    gap: .35rem 1rem;
-    margin-top: .9rem;
-    font-size: .92rem;
-    line-height: 1.45;
+    display: grid; grid-template-columns: auto 1fr; gap: .3rem .9rem;
+    margin-top: .8rem; font-size: .88rem; line-height: 1.4;
   }
   .details dt { color: var(--muted); }
   .details dd { color: #e4e4e4; }
 
   .ext {
-    display: inline-block;
-    margin-top: 1.1rem;
-    font-family: "Oswald", sans-serif;
-    font-weight: 500;
-    font-size: .9rem;
-    letter-spacing: .08em;
-    color: var(--fg);
-    text-decoration: none;
-    border: 1px solid rgba(255, 255, 255, .4);
-    border-radius: 999px;
-    padding: .4rem 1.1rem;
+    display: inline-block; align-self: flex-start; margin-top: 1rem;
+    font-family: "Oswald", sans-serif; font-weight: 500; font-size: .9rem; letter-spacing: .08em;
+    color: var(--fg); text-decoration: none;
+    border: 1px solid rgba(255, 255, 255, .4); border-radius: 999px; padding: .4rem 1.1rem;
     transition: background .25s ease, color .25s ease, border-color .25s ease;
   }
   .ext:hover { background: var(--fg); color: var(--bg); border-color: var(--fg); }
@@ -446,7 +486,7 @@
 
   @media (prefers-reduced-motion: reduce) {
     .spacer-top, .spacer-bottom, .thread { transition: none; }
-    .composer, .chip, .msg, .post, .milestones li { animation-name: fade; }
+    .composer, .chip, .msg, .post, .mcard { animation-name: fade; }
     .typing i { animation-duration: 2.4s; }
     .heart-pop.go { animation: none; }
     .act:hover, .send:not(:disabled):hover { transform: none; }
@@ -666,14 +706,55 @@
   const likeCount = (id) => (BASE_LIKES[id] || 0) + (liked[id] ? 1 : 0);
   const likeText = (n) => n === 0 ? "Be the first to like this" : n === 1 ? "1 like" : n + " likes";
 
-  /* ---- Contingut de "Milestones", en ordre cronològic ----
-     year: null mostra "—" (afegeix-hi l'any quan el sàpigues) */
+  /* ---- Contingut de "Milestones", en ordre cronològic (data de finalització o d'expedició) ----
+     kind: etiqueta de la card · year: any gran · when: dia/mes · details: files [etiqueta, valor] */
+  const UPF = "Universitat Pompeu Fabra";
+  const COLPIS = "Col·legi de Politòlegs i Sociòlegs de Catalunya";
+  const LI = (year, when, title, skills, extra) => ({
+    kind: "LinkedIn Learning", year: year, when: when, title: title, note: "LinkedIn Learning",
+    details: [["Completed", when + ", " + year], ["Skills", skills]].concat(extra || [])
+  });
+
   const MILESTONES = [
-    { year: 2005, title: "Winner of the university oratory contest" },
-    { year: 2011, title: "Co-author of the book “Freedoms of Expression and Information on the Internet and Social Networks: Exercise, Threats and Guarantees”" },
-    { year: 2015, title: "Certified in Human Centered Design", note: "IDEO" },
-    { year: null, title: "Verified Certificate · Impact Evaluation of Social Programs", note: "MITx" },
-    { year: 2026, title: "iF Award", note: "Reinventing Public Services · Generalitat de Catalunya",
+    { kind: "Event", year: 2001, when: "Oct 4–5", title: "Col·loquis de Vic: El Dret", note: "Societat Catalana de Filosofia",
+      details: [["Attended", "Oct 4–5, 2001"], ["Topic", "Law (El Dret)"]] },
+    { kind: "Award", year: 2005, title: "Winner of the university oratory contest" },
+    { kind: "Course", year: 2006, when: "Jul 3–14", title: "Com ser un venedor ideal?", note: UPF + " · Summer course",
+      details: [["Period", "Jul 3–14, 2006"], ["Duration", "30 h"], ["Grade", "8 (Notable)"]] },
+    { kind: "Course", year: 2006, when: "Jul 3–14", title: "Dona i societat: una mirada des de Catalunya", note: UPF + " · Summer course",
+      details: [["Period", "Jul 3–14, 2006"], ["Duration", "30 h"], ["Grade", "10 (Matrícula d'honor)"]] },
+    { kind: "Course", year: 2006, when: "Sep 4–15", title: "L'Índia: una aproximació moderna a una cultura mil·lenària", note: UPF + " · Summer course",
+      details: [["Period", "Sep 4–15, 2006"], ["Duration", "30 h"], ["Grade", "9 (Excel·lent)"]] },
+    { kind: "Degree", year: 2006, when: "Oct 3", title: "Llicenciat en Ciències Polítiques i de l'Administració", note: UPF,
+      details: [["Type", "Official university degree"], ["Issued", "Oct 3, 2006"]] },
+    { kind: "Language", year: 2007, when: "June", title: "First Certificate in English (FCE)", note: "University of Cambridge ESOL",
+      details: [["Level", "B2 (CEFR)"], ["Grade", "C"], ["Exam", "June 2007"]] },
+    { kind: "Course", year: 2007, when: "Oct 9–25", title: "Construcció d'indicadors socials", note: COLPIS,
+      details: [["Period", "Oct 9–25, 2007"], ["Duration", "18 h"]] },
+    { kind: "Course", year: 2008, when: "Jun 10 – Jul 1", title: "Anàlisi de textos i continguts", note: COLPIS,
+      details: [["Period", "Jun 10 – Jul 1, 2008"], ["Duration", "18 h"]] },
+    { kind: "Course", year: 2008, when: "Jul 14", title: "Estiu TIC T3: Màrqueting amb pocs recursos", note: "Cibernàrium · Barcelona Activa",
+      details: [["Date", "Jul 14, 2008"], ["Duration", "16 h"]] },
+    { kind: "Master", year: 2008, when: "Dec 1", title: "Màster en Màrqueting Polític: Estratègies i Comunicació Política",
+      note: "Universitat Autònoma de Barcelona · Universidade de Santiago de Compostela",
+      details: [["Type", "Own degree (títol propi)"], ["Academic year", "2008–2009"], ["Grade", "Excel·lent"], ["Issued", "Dec 1, 2008"]] },
+    { kind: "Course", year: 2009, when: "May 8–16", title: "Planificació estratègica del territori", note: COLPIS,
+      details: [["Period", "May 8–16, 2009"], ["Duration", "20 h"]] },
+    { kind: "Language", year: 2009, when: "June", title: "Certificate in Advanced English (CAE)", note: "University of Cambridge ESOL",
+      details: [["Level", "C1 (CEFR)"], ["Grade", "C"], ["Exam", "June 2009"]] },
+    { kind: "Course", year: 2009, when: "Nov 26 – Dec 26", title: "Metodologia i planificació d'un procés participatiu", note: COLPIS,
+      details: [["Period", "Nov 26 – Dec 26, 2009"], ["Duration", "18 h"]] },
+    { kind: "Publication", year: 2011, title: "Co-author of the book “Freedoms of Expression and Information on the Internet and Social Networks: Exercise, Threats and Guarantees”" },
+    { kind: "Certificate", year: 2015, title: "Certified in Human Centered Design", note: "IDEO.org · +Acumen",
+      details: [["Course", "Design Kit: The Course for Human-Centered Design"], ["Format", "7-week online course"],
+                ["Topics", "Human-centered design research methods, concept generation, rapid prototyping"]] },
+    { kind: "Certificate", year: 2021, when: "Jun 29", title: "Impact Evaluation of Social Programs (JPAL101SPAx)", note: "MITx · Abdul Latif Jameel Poverty Action Lab · edX",
+      details: [["Type", "Verified certificate"], ["Issued", "Jun 29, 2021"], ["Effort", "30 h"]] },
+    LI(2022, "Nov 15", "UX Foundations: Accessibility", "Computer Accessibility, Digital Accessibility", [["Duration", "1 h 20 min"]]),
+    LI(2022, "Dec 14", "Design Thinking: Customer Experience", "Design Thinking, Customer Experience", [["Duration", "34 min"]]),
+    LI(2023, "Apr 14", "The Business Case for Creativity", "Innovation Management", [["Credits", "2.00 CPE"]]),
+    LI(2023, "Apr 15", "Understanding Business", "Business Acumen", [["Credits", "1.20 CPE"]]),
+    { kind: "Award", year: 2026, when: "Apr 27", title: "iF Award", note: "Reinventing Public Services · Generalitat de Catalunya",
       details: [
         ["Award",       "iF DESIGN AWARD 2026"],
         ["Project",     "Reinventing Public Services"],
@@ -682,7 +763,22 @@
         ["Competition", "10,000+ entries from 70+ countries, 93 design categories"],
         ["Award night", "Berlin · 27 April 2026"]
       ],
-      link: { href: "https://ifdesign.com/en/winner-ranking/project/reinventing-public-services/766988", label: "View on iF Design ↗" } }
+      link: { href: "https://ifdesign.com/en/winner-ranking/project/reinventing-public-services/766988", label: "View on iF Design ↗" } },
+    LI(2026, "Nov 23", "Scrum: The Basics", "Scrum", [["Credits", "1.00 PMI PDUs"]]),
+    LI(2026, "Nov 23", "Project Management Foundations: Quality", "Project Management", [["Credits", "0.50 PMI PDUs"]]),
+    LI(2026, "Nov 24", "Service Innovation", "Business Strategy", [["Duration", "58 min"]]),
+    LI(2026, "Nov 24", "Writing in Plain Language", "Plain Language, Writing", [["Duration", "42 min"]]),
+    LI(2026, "Nov 24", "Business Analysis Foundations: Business Process Modeling", "Business Process Management, Business Analysis", [["Credits", "1.25 PMI PDUs"]]),
+    LI(2026, "Nov 24", "Artificial Intelligence for Project Managers", "AI for Business, Project Management, Artificial Intelligence", [["Credits", "1.00 PMI PDUs"]]),
+    LI(2026, "Nov 24", "Agile UX Research", "Agile Methodologies, UX Research", [["Credits", "1.40 CPE"]]),
+    LI(2026, "Nov 24", "Lean Six Sigma Foundations", "Lean Six Sigma", [["Credits", "2.20 CPE"]]),
+    LI(2026, "Nov 24", "Design Thinking: Understanding the Process", "Product Development, Design Thinking", [["Credits", "2.00 CPE"]]),
+    LI(2026, "Nov 24", "Agile Foundations (March 2026)", "Agile Methodologies, Agile Project Management", [["Credits", "3.60 CPE"]]),
+    LI(2026, "Nov 24", "UX Deep Dive: Mapping", "User Experience Design (UED)", [["Credits", "1.00 CPE"]]),
+    LI(2026, "Nov 24", "Writing a Business Case", "Business Case Development", [["Credits", "1.20 CPE"]]),
+    LI(2026, "Nov 24", "Putting ITIL® into Practice: Applying ITIL® 3 Foundation Concepts", "IT Service Management", [["Credits", "4.60 CPE"]]),
+    LI(2026, "Nov 24", "Learning Digital Business Analysis", "Business Analysis", [["Credits", "1.25 PMI PDUs"]]),
+    LI(2026, "Nov 24", "Design Thinking: Venture Design", "Design Thinking", [["Duration", "1 h 3 min"]])
   ];
 
   const ICONS = {
@@ -817,7 +913,7 @@
   function feedHTML(list, label) {
     const posts = list.map((p, i) => {
       const tile = '<div class="tile tile-' + p.tile + '"><span class="tile-kicker">' + p.kicker + '</span><span class="tile-title">' + p.client + '</span></div>';
-      const ratio = p.ratio || "1 / 1";
+      const ratio = "4 / 3";   /* carrusel: totes les cards amb el mateix format de suport */
       let media = "";
       if (p.video) {
         /* pòster de YouTube mentre carrega (i per a qui prefereix menys moviment) */
@@ -856,10 +952,9 @@
       '</article>';
     }).join("");
 
-    return '<div class="feed">' +
-      '<header class="profile"><span class="avatar big" aria-hidden="true"></span>' +
-      '<div><strong>bonafont</strong><span class="meta">' + label + '</span></div></header>' +
-      posts + '</div>';
+    const head = '<header class="deck-head"><span class="avatar big" aria-hidden="true"></span>' +
+      '<div><strong>bonafont</strong><span class="meta">' + label + '</span></div></header>';
+    return carouselHTML(posts, head, label);
   }
 
 /* ---------- MWC tours (feed) ---------- */
@@ -999,7 +1094,52 @@
     if (link) window.open(link.href, "_blank");
   }
 
+/* ---------- Carrusel horitzontal ---------- */
+  function carouselHTML(cards, header, label, cls) {
+    return '<div class="deck">' + header +
+      '<div class="carousel" role="region" aria-roledescription="carousel" aria-label="' + label + '">' +
+        '<button class="car-nav prev" type="button" aria-label="Previous" disabled>' + ICONS.prev + '</button>' +
+        '<div class="track' + (cls ? ' ' + cls : '') + '" tabindex="0">' + cards + '</div>' +
+        '<button class="car-nav next" type="button" aria-label="Next">' + ICONS.next + '</button>' +
+      '</div>' +
+      '<div class="car-count" aria-live="polite"></div>' +
+    '</div>';
+  }
+
+  function bindCarousels(root) {
+    root.querySelectorAll(".carousel").forEach((car) => {
+      const track = car.querySelector(".track");
+      const prev = car.querySelector(".prev");
+      const next = car.querySelector(".next");
+      const count = car.parentElement.querySelector(".car-count");
+      const cards = [...track.children];
+      const stepOf = () => (cards.length > 1 ? cards[1].offsetLeft - cards[0].offsetLeft : track.clientWidth);
+
+      const update = () => {
+        const atEnd = track.scrollLeft >= track.scrollWidth - track.clientWidth - 2;
+        let i = atEnd ? cards.length - 1 : Math.round(track.scrollLeft / stepOf());
+        i = Math.max(0, Math.min(cards.length - 1, i));
+        prev.disabled = track.scrollLeft <= 2;
+        next.disabled = atEnd;
+        count.textContent = (i + 1) + " / " + cards.length;
+      };
+
+      let raf = 0;
+      track.addEventListener("scroll", () => { cancelAnimationFrame(raf); raf = requestAnimationFrame(update); }, { passive: true });
+      const go = (d) => track.scrollBy({ left: d * stepOf(), behavior: reduceMotion ? "auto" : "smooth" });
+      prev.addEventListener("click", () => go(-1));
+      next.addEventListener("click", () => go(1));
+      track.addEventListener("keydown", (e) => {
+        if (e.key === "ArrowRight") { e.preventDefault(); go(1); }
+        else if (e.key === "ArrowLeft") { e.preventDefault(); go(-1); }
+      });
+      window.addEventListener("resize", update);
+      update();
+    });
+  }
+
   function bindFeed(root) {
+    bindCarousels(root);
     root.addEventListener("error", (e) => { if (e.target.tagName === "IMG" && !e.target.classList.contains("slide")) e.target.remove(); }, true);
 
     /* Visors de diapositives: fletxes, teclat, gest de lliscar i doble clic per a pantalla completa */
@@ -1074,15 +1214,20 @@
 
   /* ---------- Milestones ---------- */
   function milestonesHTML() {
-    return '<ul class="milestones">' + MILESTONES.map((m, i) => {
-      const year = '<span class="year' + (m.year ? "" : " none") + '">' + (m.year || "—") + '</span>';
-      const note = m.note ? '<span class="note">' + m.note + '</span>' : "";
+    const cards = MILESTONES.map((m, i) => {
       const det = m.details
         ? '<dl class="details">' + m.details.map((d) => '<dt>' + d[0] + '</dt><dd>' + d[1] + '</dd>').join("") + '</dl>'
         : "";
       const link = m.link ? '<a class="ext" href="' + m.link.href + '" target="_blank" rel="noopener">' + m.link.label + '</a>' : "";
-      return '<li style="--i:' + i + '">' + year + '<div class="what"><span class="name">' + m.title + '</span>' + note + det + link + '</div></li>';
-    }).join("") + '</ul>';
+      return '<article class="mcard" style="--i:' + i + '">' +
+        (m.kind ? '<span class="mkind">' + m.kind + '</span>' : "") +
+        '<span class="year">' + m.year + '</span>' +
+        (m.when ? '<span class="when">' + m.when + '</span>' : "") +
+        '<h3 class="name">' + m.title + '</h3>' +
+        (m.note ? '<p class="note">' + m.note + '</p>' : "") + det + link +
+      '</article>';
+    }).join("");
+    return carouselHTML(cards, "", "Milestones", "top");
   }
 
   /* ---------- Resposta segons l'acció ---------- */
@@ -1133,7 +1278,9 @@
     }
 
     if (action === "milestones") {
+      el.classList.add("center");
       body.innerHTML = "<p>Here are the milestones that have marked my path, in chronological order.</p>" + milestonesHTML();
+      bindCarousels(body);
       el.scrollIntoView({ behavior: reduceMotion ? "auto" : "smooth", block: "start" });
       return;
     }
