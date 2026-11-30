@@ -136,11 +136,17 @@
   /* ---------- Prompts predefinits ---------- */
   .chips {
     display: flex;
-    flex-wrap: wrap;
-    justify-content: center;
+    flex-wrap: nowrap;
     gap: .6rem;
     margin-top: 1rem;
+    padding: 2px;
+    overflow-x: auto;
+    scrollbar-width: none;
   }
+  .chips::-webkit-scrollbar { display: none; }
+  /* centrat "segur": si no hi caben, la fila es desplaça sense retallar la primera xip */
+  .chips > :first-child { margin-left: auto; }
+  .chips > :last-child { margin-right: auto; }
 
   .chip {
     font-family: "Oswald", "Arial Narrow", sans-serif;
@@ -156,10 +162,14 @@
     transition: background .25s ease, color .25s ease, border-color .25s ease, transform .25s var(--ease);
     animation: rise .8s var(--ease) calc(.35s + var(--i) * .08s) both;
   }
+  .chip { flex: none; white-space: nowrap; }
   .chip.late { animation-delay: calc(var(--i) * .12s); }
 
   /* Xips que apareixen després de clicar un prompt: més petites, en gris i per sobre de les per defecte */
-  .chips-extra { display: flex; flex-wrap: wrap; justify-content: center; gap: .45rem; margin-top: .9rem; }
+  .chips-extra { display: flex; flex-wrap: nowrap; gap: .45rem; margin-top: .9rem; padding: 2px; overflow-x: auto; scrollbar-width: none; }
+  .chips-extra::-webkit-scrollbar { display: none; }
+  .chips-extra > :first-child { margin-left: auto; }
+  .chips-extra > :last-child { margin-right: auto; }
   .chips-extra:empty { display: none; }
   .chips-extra:not(:empty) + .chips { margin-top: .7rem; }
   .chips-extra .chip {
@@ -169,6 +179,14 @@
   }
   .chips-extra .chip:hover { background: rgba(185, 185, 185, .5); border-color: transparent; }
   .chips-extra .chip[aria-pressed="true"] { background: var(--fg); color: var(--bg); }
+
+  /* A pantalles petites les xips es fan una mica més compactes perquè hi càpiguen */
+  @media (max-width: 520px) {
+    .chips { gap: .4rem; }
+    .chip { font-size: .9rem; padding: .4rem .9rem; letter-spacing: .04em; }
+    .chips-extra { gap: .35rem; }
+    .chips-extra .chip { font-size: .74rem; padding: .26rem .7rem; }
+  }
   .chip:hover { background: rgba(255, 255, 255, .14); border-color: var(--fg); }
   .chip[aria-pressed="true"] { background: var(--fg); color: var(--bg); border-color: var(--fg); }
   .chip:focus-visible, .send:focus-visible { outline: 2px solid var(--fg); outline-offset: 3px; }
@@ -383,9 +401,6 @@
 
   /* ---------- Carrusel horitzontal (Gigs, Playground, Milestones) ---------- */
   .deck { width: 100%; margin: 1rem auto 0; }
-  .deck-head { display: flex; align-items: center; justify-content: center; gap: .9rem; margin-bottom: 1rem; text-align: left; }
-  .deck-head strong { display: block; font-family: "Oswald", sans-serif; font-weight: 500; font-size: 1.25rem; letter-spacing: .04em; }
-  .deck-head .meta { display: block; color: var(--muted); font-size: .95rem; margin-top: .1rem; }
 
   .carousel { position: relative; }
   .track {
@@ -431,6 +446,7 @@
     animation-delay: calc(min(var(--i), 6) * .08s);
   }
   .deck .post:last-child { border: 1px solid var(--line); }
+  .deck .caption { padding-top: .95rem; }
   .deck .media img, .deck .media video { object-fit: contain; background: #0b0b0b; }
   .deck .tile-title { font-size: clamp(1.8rem, 7vw, 2.6rem); overflow-wrap: anywhere; }
 
@@ -898,11 +914,11 @@
     toBottom();
   }
 
-  function addBot() {
+  function addBot(noWho) {
     const el = document.createElement("div");
     el.className = "msg bot";
     el.innerHTML =
-      '<div class="who"><span class="avatar" aria-hidden="true"></span><span class="name">BONAFONT</span></div>' +
+      (noWho ? "" : '<div class="who"><span class="avatar" aria-hidden="true"></span><span class="name">BONAFONT</span></div>') +
       '<div class="body"><div class="typing" aria-label="Typing"><i></i><i></i><i></i></div></div>';
     inner.appendChild(el);
     toBottom();
@@ -938,23 +954,14 @@
       const lines = p.items.map((x) =>
         '<span class="line"><b>' + x.title + '</b><span class="meta">' + x.meta + '</span></span>').join("");
       const view = p.url ? '<a class="go" href="' + p.url + '" target="_blank" rel="noopener">' + (p.cta || "View ↗") + '</a>' : "";
-      const tags = p.tags ? '<span class="tags">' + p.tags.map((t) => '#' + t).join(" ") + '</span>' : "";
-      const isLiked = !!liked[p.id], isSaved = !!saved[p.id];
       return '<article class="post" data-id="' + p.id + '" style="--i:' + i + '">' +
         '<div class="post-head"><span class="avatar" aria-hidden="true"></span><div><strong>bonafont</strong><small>' + (p.place || p.client) + '</small></div>' + view + '</div>' +
-        '<div class="media" data-dbl style="--ar:' + ratio + '"' + (p.video || p.mp4 ? ' data-video' : '') + '>' + tile + media + '<span class="heart-pop">' + ICONS.heart + '</span></div>' +
-        '<div class="actions">' +
-          '<button class="act like" type="button" aria-pressed="' + isLiked + '" aria-label="Like">' + ICONS.heart + '</button>' +
-          '<button class="act save" type="button" aria-pressed="' + isSaved + '" aria-label="' + (isSaved ? "Saved" : "Save") + '">' + ICONS.bookmark + '</button>' +
-        '</div>' +
-        '<p class="likes">' + likeText(likeCount(p.id)) + '</p>' +
-        '<p class="caption">' + lines + tags + '</p>' +
+        '<div class="media" style="--ar:' + ratio + '"' + (p.video || p.mp4 ? ' data-video' : '') + '>' + tile + media + '</div>' +
+        '<p class="caption">' + lines + '</p>' +
       '</article>';
     }).join("");
 
-    const head = '<header class="deck-head"><span class="avatar big" aria-hidden="true"></span>' +
-      '<div><strong>bonafont</strong><span class="meta">' + label + '</span></div></header>';
-    return carouselHTML(posts, head, label);
+    return carouselHTML(posts, "", label);
   }
 
 /* ---------- MWC tours (feed) ---------- */
@@ -1232,7 +1239,7 @@
 
   /* ---------- Resposta segons l'acció ---------- */
   async function respond(action, waUrl, opened, key) {
-    const { el, body } = addBot();
+    const { el, body } = addBot(action === "gigs" || action === "playground" || action === "milestones");   /* carrusels: sense l'etiqueta BONAFONT */
     await wait(action === "gigs" || action === "milestones" || action === "mwc" || action === "playground" ? 900 : 700);
 
     if (action === "trends") {
