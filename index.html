@@ -60,9 +60,36 @@
   }
 
   .dock {
+    position: relative;
     flex: none;
     width: min(720px, 100%);
     margin-inline: auto;
+  }
+
+  /* Logo BONAFONT sota les xips: no mou el camp d'entrada i desapareix quan aquest baixa (xat) */
+  .brand {
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 100%;
+    margin-top: 1.7rem;
+    padding-left: .22em;
+    text-align: center;
+    font-family: "Oswald", "Arial Narrow", sans-serif;
+    font-weight: 700;
+    font-size: clamp(1.5rem, 3.4vw, 2.2rem);
+    line-height: 1;
+    letter-spacing: .22em;
+    color: var(--fg);
+    pointer-events: none;
+    animation: fade .9s ease-out .6s backwards;
+    transition: opacity .35s ease, transform .5s var(--ease), visibility 0s linear 0s;
+  }
+  .app[data-state="chat"] .brand {
+    opacity: 0;
+    transform: translateY(10px);
+    visibility: hidden;
+    transition: opacity .35s ease, transform .5s var(--ease), visibility 0s linear .35s;
   }
 
   /* ---------- Compositor ---------- */
@@ -411,7 +438,7 @@
     scroll-snap-type: x mandatory;
     overscroll-behavior-x: contain;
     scrollbar-width: none;
-    padding: .15rem .15rem 1rem;
+    padding: .6rem .2rem 1.4rem;
     text-align: left;
   }
   .track::-webkit-scrollbar { display: none; }
@@ -444,22 +471,50 @@
     -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px);
     border: 1px solid var(--line);
     animation-delay: calc(min(var(--i), 6) * .08s);
+    animation-fill-mode: backwards;
+    cursor: pointer;
+    transition: transform .28s var(--ease), box-shadow .28s ease, border-color .28s ease;
   }
+  /* microelevació en passar-hi per sobre */
+  .deck .post:hover, .deck .post:focus-visible {
+    transform: translateY(-5px);
+    box-shadow: 0 16px 32px rgba(0, 0, 0, .55);
+    border-color: rgba(255, 255, 255, .34);
+  }
+  .deck .post:focus-visible, .mcard:focus-visible { outline: 2px solid var(--fg); outline-offset: 3px; }
   .deck .post:last-child { border: 1px solid var(--line); }
   .deck .caption { padding-top: .95rem; }
   .deck .media img, .deck .media video { object-fit: contain; background: #0b0b0b; }
   .deck .tile-title { font-size: clamp(1.8rem, 7vw, 2.6rem); overflow-wrap: anywhere; }
 
   /* Cards de Milestones */
+  /* Codi de color subtil: formacions i jornades (groc), premis (vermell), llocs de treball (blau) */
+  .c-train { --accent-rgb: 232, 196, 88; }
+  .c-award { --accent-rgb: 226, 92, 92; }
+  .c-job   { --accent-rgb: 92, 150, 235; }
+
   .mcard {
     display: flex; flex-direction: column; gap: .2rem;
     padding: 1.2rem 1.1rem 1.3rem;
-    background: rgba(8, 8, 8, .78);
+    background: linear-gradient(180deg, rgba(var(--accent-rgb, 150, 150, 150), .11), rgba(var(--accent-rgb, 150, 150, 150), 0) 55%), rgba(8, 8, 8, .78);
     -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px);
     border: 1px solid var(--line);
-    animation: rise .7s var(--ease) calc(min(var(--i), 6) * .08s) both;
+    border-top: 2px solid rgba(var(--accent-rgb, 150, 150, 150), .8);
+    animation: rise .7s var(--ease) calc(min(var(--i), 6) * .08s) backwards;
+    cursor: pointer;
+    transition: transform .28s var(--ease), box-shadow .28s ease;
   }
-  .mkind { font-family: "Oswald", sans-serif; font-weight: 500; font-size: .75rem; letter-spacing: .14em; text-transform: uppercase; color: var(--muted); }
+  .mcard:hover, .mcard:focus-visible { transform: translateY(-5px); box-shadow: 0 16px 32px rgba(0, 0, 0, .55); }
+
+  .legend {
+    display: flex; flex-wrap: wrap; justify-content: center; gap: .3rem 1.2rem;
+    margin-bottom: .9rem; font-size: .82rem; color: var(--muted);
+  }
+  .legend i {
+    display: inline-block; width: .6rem; height: .6rem; border-radius: 50%;
+    margin-right: .45rem; background: rgb(var(--accent-rgb, 150, 150, 150));
+  }
+  .mkind { font-family: "Oswald", sans-serif; font-weight: 500; font-size: .75rem; letter-spacing: .14em; text-transform: uppercase; color: rgba(var(--accent-rgb, 190, 190, 190), .95); }
   .mcard .year { font-family: "Oswald", sans-serif; font-weight: 700; font-size: 3rem; line-height: 1; letter-spacing: -.01em; margin-top: .3rem; }
   .mcard .when { color: var(--muted); font-size: .9rem; }
   .mcard .name { font-family: "Oswald", sans-serif; font-weight: 500; font-size: 1.2rem; letter-spacing: .02em; line-height: 1.25; margin-top: .8rem; }
@@ -481,6 +536,80 @@
   }
   .ext:hover { background: var(--fg); color: var(--bg); border-color: var(--fg); }
   .ext:focus-visible { outline: 2px solid var(--fg); outline-offset: 3px; }
+
+  /* ---------- Modal a pantalla completa ---------- */
+  .modal {
+    position: fixed; inset: 0; z-index: 400;
+    display: flex; flex-direction: column;
+    background: #060606;
+    animation: modal-in .38s var(--ease) both;
+  }
+  .modal[hidden] { display: none; }
+  @keyframes modal-in {
+    from { opacity: 0; transform: translateY(24px) scale(.985); }
+    to   { opacity: 1; transform: none; }
+  }
+  .modal-bar {
+    flex: none; display: flex; align-items: center; gap: 1rem;
+    padding: .7rem clamp(1rem, 3vw, 1.6rem);
+    border-bottom: 1px solid var(--line);
+    background: rgba(12, 12, 12, .96);
+  }
+  .modal-title {
+    flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+    font-family: "Oswald", sans-serif; font-weight: 500; font-size: 1.15rem; letter-spacing: .06em;
+  }
+  .modal-tools { display: flex; gap: .5rem; }
+  .modal-btn {
+    width: 40px; height: 40px; display: grid; place-items: center;
+    border-radius: 50%; border: 1px solid rgba(255, 255, 255, .35);
+    background: transparent; color: var(--fg); cursor: pointer; text-decoration: none;
+    transition: background .25s ease, color .25s ease;
+  }
+  .modal-btn[hidden] { display: none; }
+  .modal-btn:hover { background: var(--fg); color: var(--bg); }
+  .modal-btn:focus-visible { outline: 2px solid var(--fg); outline-offset: 3px; }
+  .modal-btn svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+  .modal-body { flex: 1; min-height: 0; position: relative; overflow: auto; }
+
+  .frame-wrap { position: absolute; inset: 0; }
+  .frame-loading {
+    position: absolute; inset: 0; display: grid; place-content: center; gap: .5rem;
+    text-align: center; padding: 1rem; color: var(--muted);
+  }
+  .frame-loading span { font-family: "Oswald", sans-serif; font-weight: 500; letter-spacing: .1em; font-size: 1.2rem; color: var(--fg); }
+  .frame-loading small { font-size: .9rem; }
+  .modal-body.loaded .frame-loading { display: none; }
+  .frame { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; background: transparent; }
+
+  /* Vista de detall (gigs sense iframe i milestones) */
+  .detail {
+    display: grid; grid-template-columns: minmax(0, 1.7fr) minmax(260px, 1fr);
+    gap: clamp(1.2rem, 3vw, 3rem); align-items: center;
+    width: min(1400px, 100%); min-height: 100%; margin: 0 auto;
+    padding: clamp(1rem, 3vw, 2.5rem);
+  }
+  @media (max-width: 860px) { .detail { grid-template-columns: 1fr; align-items: start; } }
+  .detail-media .dmedia { display: block; width: 100%; max-height: calc(100vh - 150px); object-fit: contain; background: #0b0b0b; }
+  .detail-media iframe.dmedia { aspect-ratio: 16 / 9; height: auto; border: 0; }
+  .dname { font-family: "Oswald", sans-serif; font-weight: 700; font-size: clamp(2rem, 5vw, 3.6rem); line-height: 1; margin: .4rem 0 1.4rem; }
+  .detail-info .line { display: block; }
+  .detail-info .line + .line { margin-top: 1rem; }
+  .detail-info .line b { display: block; font-family: "Oswald", sans-serif; font-weight: 500; font-size: clamp(1.1rem, 2vw, 1.5rem); letter-spacing: .02em; }
+  .detail-info .line .meta { display: block; color: var(--muted); margin-top: .1rem; }
+
+  .detail-ms { grid-template-columns: 1fr; justify-items: center; align-items: center; }
+  .ms-big {
+    width: min(760px, 100%); display: flex; flex-direction: column; gap: .35rem;
+    padding: clamp(1.4rem, 4vw, 3rem);
+    border-top: 3px solid rgba(var(--accent-rgb, 150, 150, 150), .9);
+    background: linear-gradient(180deg, rgba(var(--accent-rgb, 150, 150, 150), .12), rgba(var(--accent-rgb, 150, 150, 150), 0) 45%), rgba(12, 12, 12, .92);
+  }
+  .ms-big .year { font-family: "Oswald", sans-serif; font-weight: 700; font-size: clamp(4.5rem, 14vw, 9rem); line-height: .95; letter-spacing: -.01em; }
+  .ms-big .when { color: var(--muted); font-size: 1.05rem; }
+  .ms-big .name { font-family: "Oswald", sans-serif; font-weight: 500; font-size: clamp(1.5rem, 3.4vw, 2.4rem); line-height: 1.15; margin-top: 1rem; }
+  .ms-big .note { color: var(--muted); font-size: 1.1rem; line-height: 1.45; }
+  .ms-big .details { font-size: 1rem; margin-top: 1.2rem; }
 
   /* ---------- Animacions ---------- */
   @keyframes rise {
@@ -505,6 +634,8 @@
     .composer, .chip, .msg, .post, .mcard { animation-name: fade; }
     .typing i { animation-duration: 2.4s; }
     .heart-pop.go { animation: none; }
+    .modal { animation: none; }
+    .deck .post:hover, .mcard:hover { transform: none; }
     .act:hover, .send:not(:disabled):hover { transform: none; }
   }
   @keyframes fade { from { opacity: 0; } to { opacity: 1; } }
@@ -532,6 +663,7 @@
 
       <div class="chips-extra" id="chipsExtra" role="group" aria-label="Related prompts"></div>
       <div class="chips" id="chips" role="group" aria-label="Suggested prompts"></div>
+      <div class="brand">BONAFONT</div>
     </div>
 
     <div class="spacer-bottom"></div>
@@ -543,6 +675,17 @@
     <img class="lb-img" alt="" draggable="false">
     <button class="lb-nav next" type="button" aria-label="Next slide"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>
     <span class="lb-count" aria-live="polite"></span>
+  </div>
+
+  <div class="modal" id="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle" hidden>
+    <header class="modal-bar">
+      <h2 class="modal-title" id="modalTitle"></h2>
+      <div class="modal-tools">
+        <a class="modal-btn" id="modalExt" href="#" target="_blank" rel="noopener" aria-label="Open in a new tab" title="Open in a new tab" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17L17 7"/><path d="M8 7h9v9"/></svg></a>
+        <button class="modal-btn" id="modalClose" type="button" aria-label="Close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+      </div>
+    </header>
+    <div class="modal-body" id="modalBody"></div>
   </div>
 
 <script>
@@ -577,7 +720,8 @@
      video:  ID d'un vídeo de YouTube (autoplay, sense so)
      ratio:  proporció del suport (per defecte 1 / 1)
      tags:   hashtags del sector del client
-     url:    pàgina del projecte (botó "View") */
+     url:    pàgina del projecte (a la modal, icona ↗ per obrir-la en una pestanya nova)
+     frame:  true => la modal mostra la url dins d'un iframe (per defecte, vista de detall del gig) */
   const SITE = "https://sites.google.com/view/scenarios-pw/projects/";
   const POSTS = [
     { id: "generalitat", client: "Generalitat de Catalunya", tile: "a", kicker: "iF Award 2026",
@@ -686,19 +830,20 @@
 
 /* ---- Contingut de "Playground": un gig per experiment ----
      src:   imatge (carpeta media/playground/); substitueix el fitxer per canviar-la
-     url:   web de l'experiment (botó "Open") */
+     url:   web de l'experiment
+     frame: true => la modal mostra la web dins d'un iframe (només si la web permet ser incrustada) */
   const PLAYGROUND = [
     { id: "pg-dilemas", client: "Dilemas", place: "Playground", tile: "a", kicker: "Playground · 01", url: "https://dilemas.bonafont.dev",
-      src: "media/playground/dilemas.jpg", ratio: "16 / 10", cta: "Open ↗", tags: ["playground", "webexperiment"],
+      src: "media/playground/dilemas.jpg", ratio: "16 / 10", frame: true, tags: ["playground", "webexperiment"],
       items: [ { title: "Dilemas", meta: "dilemas.bonafont.dev" } ] },
     { id: "pg-vertulias", client: "Vertulias", place: "Playground", tile: "b", kicker: "Playground · 02", url: "https://vertulias.bonafont.dev",
-      src: "media/playground/vertulias.jpg", ratio: "16 / 10", cta: "Open ↗", tags: ["playground", "webexperiment"],
+      src: "media/playground/vertulias.jpg", ratio: "16 / 10", frame: true, tags: ["playground", "webexperiment"],
       items: [ { title: "Vertulias", meta: "vertulias.bonafont.dev" } ] },
     { id: "pg-contextual", client: "Contextual", place: "Playground", tile: "c", kicker: "Playground · 03", url: "https://contextual.bonafont.dev",
-      src: "media/playground/contextual.jpg", ratio: "16 / 10", cta: "Open ↗", tags: ["playground", "webexperiment"],
+      src: "media/playground/contextual.jpg", ratio: "16 / 10", frame: true, tags: ["playground", "webexperiment"],
       items: [ { title: "Contextual", meta: "contextual.bonafont.dev" } ] },
     { id: "pg-mwctours", client: "MWC Tours", place: "Playground", tile: "d", kicker: "Playground · 04", url: "https://mwctours.bonafont.dev",
-      src: "media/playground/mwctours.jpg", ratio: "16 / 10", cta: "Open ↗", tags: ["playground", "webexperiment"],
+      src: "media/playground/mwctours.jpg", ratio: "16 / 10", frame: true, tags: ["playground", "webexperiment"],
       items: [ { title: "MWC Tours", meta: "mwctours.bonafont.dev" } ] }
   ];
 
@@ -722,19 +867,23 @@
   const likeCount = (id) => (BASE_LIKES[id] || 0) + (liked[id] ? 1 : 0);
   const likeText = (n) => n === 0 ? "Be the first to like this" : n === 1 ? "1 like" : n + " likes";
 
-  /* ---- Contingut de "Milestones", en ordre cronològic (data de finalització o d'expedició) ----
-     kind: etiqueta de la card · year: any gran · when: dia/mes · details: files [etiqueta, valor] */
+  /* ---- Contingut de "Milestones", en ordre cronològic (data de finalització, d'expedició o d'inici de la feina) ----
+     kind: etiqueta · year: any gran · when: dia/mes o període · details: files [etiqueta, valor]
+     Color de la card: formacions i jornades (groc) · premis (vermell) · llocs de treball (blau) */
   const UPF = "Universitat Pompeu Fabra";
   const COLPIS = "Col·legi de Politòlegs i Sociòlegs de Catalunya";
   const LI = (year, when, title, skills, extra) => ({
     kind: "LinkedIn Learning", year: year, when: when, title: title, note: "LinkedIn Learning",
     details: [["Completed", when + ", " + year], ["Skills", skills]].concat(extra || [])
   });
+  const JOB = (year, when, title, company) => ({ kind: "Job", year: year, when: when, title: title, note: company });
 
   const MILESTONES = [
     { kind: "Event", year: 2001, when: "Oct 4–5", title: "Col·loquis de Vic: El Dret", note: "Societat Catalana de Filosofia",
       details: [["Attended", "Oct 4–5, 2001"], ["Topic", "Law (El Dret)"]] },
     { kind: "Award", year: 2005, title: "Winner of the university oratory contest" },
+    JOB(2005, "Mar – Jun 2005", "Field Technician", "Associació Jai' Caic"),
+    JOB(2006, "Apr – Sep 2006", "Analyst", "Institut Àgora"),
     { kind: "Course", year: 2006, when: "Jul 3–14", title: "Com ser un venedor ideal?", note: UPF + " · Summer course",
       details: [["Period", "Jul 3–14, 2006"], ["Duration", "30 h"], ["Grade", "8 (Notable)"]] },
     { kind: "Course", year: 2006, when: "Jul 3–14", title: "Dona i societat: una mirada des de Catalunya", note: UPF + " · Summer course",
@@ -743,10 +892,13 @@
       details: [["Period", "Sep 4–15, 2006"], ["Duration", "30 h"], ["Grade", "9 (Excel·lent)"]] },
     { kind: "Degree", year: 2006, when: "Oct 3", title: "Llicenciat en Ciències Polítiques i de l'Administració", note: UPF,
       details: [["Type", "Official university degree"], ["Issued", "Oct 3, 2006"]] },
+    JOB(2007, "Apr – Dec 2007", "Project Coordinator", "22@Barcelona"),
     { kind: "Language", year: 2007, when: "June", title: "First Certificate in English (FCE)", note: "University of Cambridge ESOL",
       details: [["Level", "B2 (CEFR)"], ["Grade", "C"], ["Exam", "June 2007"]] },
     { kind: "Course", year: 2007, when: "Oct 9–25", title: "Construcció d'indicadors socials", note: COLPIS,
       details: [["Period", "Oct 9–25, 2007"], ["Duration", "18 h"]] },
+    JOB(2008, "Jan 2008 – Oct 2009", "Project Coordinator", "22@Barcelona"),
+    JOB(2008, "Apr – Jul 2008", "Editor", "Ajuntament de Vic"),
     { kind: "Course", year: 2008, when: "Jun 10 – Jul 1", title: "Anàlisi de textos i continguts", note: COLPIS,
       details: [["Period", "Jun 10 – Jul 1, 2008"], ["Duration", "18 h"]] },
     { kind: "Course", year: 2008, when: "Jul 14", title: "Estiu TIC T3: Màrqueting amb pocs recursos", note: "Cibernàrium · Barcelona Activa",
@@ -754,22 +906,32 @@
     { kind: "Master", year: 2008, when: "Dec 1", title: "Màster en Màrqueting Polític: Estratègies i Comunicació Política",
       note: "Universitat Autònoma de Barcelona · Universidade de Santiago de Compostela",
       details: [["Type", "Own degree (títol propi)"], ["Academic year", "2008–2009"], ["Grade", "Excel·lent"], ["Issued", "Dec 1, 2008"]] },
+    JOB(2009, "Jan – Sep 2009", "Consultant", "BCF Consultors"),
     { kind: "Course", year: 2009, when: "May 8–16", title: "Planificació estratègica del territori", note: COLPIS,
       details: [["Period", "May 8–16, 2009"], ["Duration", "20 h"]] },
     { kind: "Language", year: 2009, when: "June", title: "Certificate in Advanced English (CAE)", note: "University of Cambridge ESOL",
       details: [["Level", "C1 (CEFR)"], ["Grade", "C"], ["Exam", "June 2009"]] },
     { kind: "Course", year: 2009, when: "Nov 26 – Dec 26", title: "Metodologia i planificació d'un procés participatiu", note: COLPIS,
       details: [["Period", "Nov 26 – Dec 26, 2009"], ["Duration", "18 h"]] },
+    JOB(2010, "Mar 2010 – Sep 2016", "Key Account Manager", "LLYC"),
+    JOB(2011, "Jan 2011 – Jul 2013", "Associate Professor", "IL3 – Universitat de Barcelona (UB)"),
     { kind: "Publication", year: 2011, title: "Co-author of the book “Freedoms of Expression and Information on the Internet and Social Networks: Exercise, Threats and Guarantees”" },
+    JOB(2013, "Oct 2013 – Nov 2024", "Associate Professor", "Blanquerna – Universitat Ramon Llull"),
+    JOB(2013, "Nov 2013 – Jan 2014", "Associate Professor", "Universitat Internacional de Catalunya (UIC)"),
+    JOB(2015, "Sep – Oct 2015", "Professor", "Online Business School"),
     { kind: "Certificate", year: 2015, title: "Certified in Human Centered Design", note: "IDEO.org · +Acumen",
       details: [["Course", "Design Kit: The Course for Human-Centered Design"], ["Format", "7-week online course"],
                 ["Topics", "Human-centered design research methods, concept generation, rapid prototyping"]] },
+    JOB(2016, "Sep 2016 – Jan 2022", "Manager of Innovation and Business Transformation", "RocaSalvatella"),
+    JOB(2017, "Oct 2017 – Jan 2024", "Associate Professor & Mentor", "UPF-IDEC"),
     { kind: "Certificate", year: 2021, when: "Jun 29", title: "Impact Evaluation of Social Programs (JPAL101SPAx)", note: "MITx · Abdul Latif Jameel Poverty Action Lab · edX",
       details: [["Type", "Verified certificate"], ["Issued", "Jun 29, 2021"], ["Effort", "30 h"]] },
+    JOB(2022, "Jan 2022 – May 2025", "Design & Digital Products Manager", "Accenture Song"),
     LI(2022, "Nov 15", "UX Foundations: Accessibility", "Computer Accessibility, Digital Accessibility", [["Duration", "1 h 20 min"]]),
     LI(2022, "Dec 14", "Design Thinking: Customer Experience", "Design Thinking, Customer Experience", [["Duration", "34 min"]]),
     LI(2023, "Apr 14", "The Business Case for Creativity", "Innovation Management", [["Credits", "2.00 CPE"]]),
     LI(2023, "Apr 15", "Understanding Business", "Business Acumen", [["Credits", "1.20 CPE"]]),
+    JOB(2025, "May 2025 – Present", "Digital Product Design Senior Manager & Product Strategy Craft Lead", "Accenture Song"),
     { kind: "Award", year: 2026, when: "Apr 27", title: "iF Award", note: "Reinventing Public Services · Generalitat de Catalunya",
       details: [
         ["Award",       "iF DESIGN AWARD 2026"],
@@ -926,7 +1088,7 @@
   }
 
   /* ---------- Gigs (feed) ---------- */
-  function feedHTML(list, label) {
+  function feedHTML(list, label, listName) {
     const posts = list.map((p, i) => {
       const tile = '<div class="tile tile-' + p.tile + '"><span class="tile-kicker">' + p.kicker + '</span><span class="tile-title">' + p.client + '</span></div>';
       const ratio = "4 / 3";   /* carrusel: totes les cards amb el mateix format de suport */
@@ -939,9 +1101,6 @@
           media += '<iframe data-src="https://www.youtube-nocookie.com/embed/' + p.video + '?autoplay=1&mute=1&loop=1&playlist=' + p.video +
             '&controls=0&playsinline=1&modestbranding=1&rel=0&disablekb=1&iv_load_policy=3" title="' + p.client + ' video" ' +
             'allow="autoplay; encrypted-media; picture-in-picture" referrerpolicy="strict-origin-when-cross-origin" tabindex="-1" aria-hidden="true"></iframe>';
-        } else {
-          /* sense origen http(s) YouTube dóna l'error 153: s'ofereix un enllaç en lloc del reproductor */
-          media += '<a class="watch" href="https://www.youtube.com/watch?v=' + p.video + '" target="_blank" rel="noopener">▶ Watch on YouTube</a>';
         }
       } else if (p.mp4) {
         /* vídeo propi: sense so, en bucle; es reprodueix només quan es veu */
@@ -953,9 +1112,8 @@
       }
       const lines = p.items.map((x) =>
         '<span class="line"><b>' + x.title + '</b><span class="meta">' + x.meta + '</span></span>').join("");
-      const view = p.url ? '<a class="go" href="' + p.url + '" target="_blank" rel="noopener">' + (p.cta || "View ↗") + '</a>' : "";
-      return '<article class="post" data-id="' + p.id + '" style="--i:' + i + '">' +
-        '<div class="post-head"><span class="avatar" aria-hidden="true"></span><div><strong>bonafont</strong><small>' + (p.place || p.client) + '</small></div>' + view + '</div>' +
+      return '<article class="post" role="button" tabindex="0" aria-haspopup="dialog" aria-label="' + esc(p.client) + '" data-modal data-list="' + listName + '" data-idx="' + i + '" data-id="' + p.id + '" style="--i:' + i + '">' +
+        '<div class="post-head"><span class="avatar" aria-hidden="true"></span><div><strong>bonafont</strong><small>' + (p.place || p.client) + '</small></div></div>' +
         '<div class="media" style="--ar:' + ratio + '"' + (p.video || p.mp4 ? ' data-video' : '') + '>' + tile + media + '</div>' +
         '<p class="caption">' + lines + '</p>' +
       '</article>';
@@ -1139,6 +1297,11 @@
       track.addEventListener("keydown", (e) => {
         if (e.key === "ArrowRight") { e.preventDefault(); go(1); }
         else if (e.key === "ArrowLeft") { e.preventDefault(); go(-1); }
+        else if ((e.key === "Enter" || e.key === " ") && e.target.matches("[data-modal]")) { e.preventDefault(); openModal(e.target); }
+      });
+      track.addEventListener("click", (e) => {
+        const card = e.target.closest("[data-modal]");
+        if (card) openModal(card);
       });
       window.addEventListener("resize", update);
       update();
@@ -1220,22 +1383,126 @@
   }
 
   /* ---------- Milestones ---------- */
+  /* Categoria de color: formacions i jornades (groc), premis (vermell), llocs de treball (blau) */
+  function catOf(m) {
+    if (m.cat !== undefined) return m.cat;
+    if (m.kind === "Award") return "award";
+    if (m.kind === "Job") return "job";
+    if (m.kind === "Publication") return "";
+    return "train";
+  }
+  const catClass = (m) => (catOf(m) ? "c-" + catOf(m) : "");
+
   function milestonesHTML() {
-    const cards = MILESTONES.map((m, i) => {
-      const det = m.details
-        ? '<dl class="details">' + m.details.map((d) => '<dt>' + d[0] + '</dt><dd>' + d[1] + '</dd>').join("") + '</dl>'
-        : "";
-      const link = m.link ? '<a class="ext" href="' + m.link.href + '" target="_blank" rel="noopener">' + m.link.label + '</a>' : "";
-      return '<article class="mcard" style="--i:' + i + '">' +
+    const cards = MILESTONES.map((m, i) =>
+      '<article class="mcard ' + catClass(m) + '" role="button" tabindex="0" aria-haspopup="dialog" aria-label="' + esc(m.title) + '" data-modal data-list="milestones" data-idx="' + i + '" style="--i:' + i + '">' +
         (m.kind ? '<span class="mkind">' + m.kind + '</span>' : "") +
         '<span class="year">' + m.year + '</span>' +
         (m.when ? '<span class="when">' + m.when + '</span>' : "") +
         '<h3 class="name">' + m.title + '</h3>' +
-        (m.note ? '<p class="note">' + m.note + '</p>' : "") + det + link +
-      '</article>';
-    }).join("");
-    return carouselHTML(cards, "", "Milestones", "top");
+        (m.note ? '<p class="note">' + m.note + '</p>' : "") +
+      '</article>').join("");
+    const legend = '<div class="legend" aria-label="Color code">' +
+      '<span class="c-train"><i></i>Training &amp; events</span>' +
+      '<span class="c-award"><i></i>Awards</span>' +
+      '<span class="c-job"><i></i>Jobs</span></div>';
+    return carouselHTML(cards, legend, "Milestones", "top");
   }
+
+  /* ---------- Modal a pantalla completa (cards dels carrusels) ---------- */
+  const modal = document.getElementById("modal");
+  const modalTitle = document.getElementById("modalTitle");
+  const modalBody = document.getElementById("modalBody");
+  const modalExt = document.getElementById("modalExt");
+  const modalClose = document.getElementById("modalClose");
+  let modalReturn = null;
+
+  const FRAME_SANDBOX = "allow-scripts allow-same-origin allow-forms allow-popups allow-popups-to-escape-sandbox allow-presentation allow-modals allow-downloads";
+
+  function detailLines(items) {
+    return items.map((x) => '<span class="line"><b>' + esc(x.title) + '</b><span class="meta">' + esc(x.meta) + '</span></span>').join("");
+  }
+
+  /* Gig / experiment sense iframe: suport gran + informació */
+  function gigDetail(p) {
+    let media = "";
+    if (p.video) {
+      media = CAN_EMBED
+        ? '<iframe class="dmedia" src="https://www.youtube-nocookie.com/embed/' + p.video + '?rel=0&modestbranding=1&playsinline=1" title="' + esc(p.client) + ' video" ' +
+          'allow="accelerometer; encrypted-media; gyroscope; picture-in-picture; fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>'
+        : '<a class="ext" href="https://www.youtube.com/watch?v=' + p.video + '" target="_blank" rel="noopener">▶ Watch on YouTube</a>';
+    } else if (p.mp4) {
+      media = '<video class="dmedia" controls autoplay muted loop playsinline poster="' + p.poster + '" src="' + p.mp4 + '"></video>';
+    } else if (p.src) {
+      media = '<img class="dmedia" src="' + p.src + '" alt="' + esc(p.client) + '">';
+    } else if (p.img && IMAGES[p.img]) {
+      media = '<img class="dmedia" src="' + IMAGES[p.img] + '" alt="' + esc(p.client) + '">';
+    }
+    return '<div class="detail"><div class="detail-media">' + media + '</div>' +
+      '<div class="detail-info"><p class="mkind">' + esc(p.kicker) + '</p><h3 class="dname">' + esc(p.client) + '</h3>' + detailLines(p.items) + '</div></div>';
+  }
+
+  /* Experiment: la web dins d'un iframe a pantalla completa */
+  function frameView(p) {
+    return '<div class="frame-wrap"><p class="frame-loading"><span>Loading…</span><small>If it doesn’t load, use ↗ (top right) to open it in a new tab.</small></p>' +
+      '<iframe class="frame" src="' + p.url + '" title="' + esc(p.client) + '" sandbox="' + FRAME_SANDBOX + '" ' +
+      'allow="fullscreen; autoplay; clipboard-write" referrerpolicy="strict-origin-when-cross-origin"></iframe></div>';
+  }
+
+  /* Milestone: card ampliada amb tots els detalls */
+  function msDetail(m) {
+    const det = m.details
+      ? '<dl class="details">' + m.details.map((d) => '<dt>' + esc(d[0]) + '</dt><dd>' + esc(d[1]) + '</dd>').join("") + '</dl>'
+      : "";
+    const link = m.link ? '<a class="ext" href="' + m.link.href + '" target="_blank" rel="noopener">' + esc(m.link.label) + '</a>' : "";
+    return '<div class="detail detail-ms ' + catClass(m) + '"><div class="ms-big">' +
+      (m.kind ? '<span class="mkind">' + esc(m.kind) + '</span>' : "") +
+      '<span class="year">' + m.year + '</span>' +
+      (m.when ? '<span class="when">' + esc(m.when) + '</span>' : "") +
+      '<h3 class="name">' + esc(m.title) + '</h3>' +
+      (m.note ? '<p class="note">' + esc(m.note) + '</p>' : "") + det + link + '</div></div>';
+  }
+
+  function openModal(card) {
+    const lists = { gigs: POSTS, playground: PLAYGROUND, milestones: MILESTONES };
+    const item = lists[card.dataset.list][+card.dataset.idx];
+    if (!item) return;
+    modalReturn = card;
+
+    let title, url = "";
+    if (card.dataset.list === "milestones") {
+      title = item.title;
+      url = item.link ? item.link.href : "";
+      modalBody.innerHTML = msDetail(item);
+    } else {
+      title = item.client;
+      url = item.url || "";
+      modalBody.innerHTML = (item.frame && item.url) ? frameView(item) : gigDetail(item);
+    }
+
+    const f = modalBody.querySelector("iframe.frame");
+    if (f) f.addEventListener("load", () => modalBody.classList.add("loaded"));
+
+    modalTitle.textContent = title;
+    if (url) { modalExt.href = url; modalExt.hidden = false; } else { modalExt.hidden = true; }
+    modalBody.scrollTop = 0;
+    modal.hidden = false;
+    app.inert = true;
+    modalClose.focus({ preventScroll: true });
+  }
+
+  function closeModal() {
+    if (modal.hidden) return;
+    modal.hidden = true;
+    modalBody.innerHTML = "";               /* atura vídeos i iframes */
+    modalBody.classList.remove("loaded");
+    app.inert = false;
+    if (modalReturn && modalReturn.focus) modalReturn.focus({ preventScroll: true });
+    modalReturn = null;
+  }
+
+  modalClose.addEventListener("click", closeModal);
+  document.addEventListener("keydown", (e) => { if (!modal.hidden && e.key === "Escape") closeModal(); });
 
   /* ---------- Resposta segons l'acció ---------- */
   async function respond(action, waUrl, opened, key) {
@@ -1260,7 +1527,7 @@
 
     if (action === "playground") {
       el.classList.add("center");
-      body.innerHTML = "<p>Here are some of my web experiments.</p>" + feedHTML(PLAYGROUND, PLAYGROUND.length + " experiments");
+      body.innerHTML = "<p>Here are some of my web experiments.</p>" + feedHTML(PLAYGROUND, PLAYGROUND.length + " experiments", "playground");
       bindFeed(body);
       el.scrollIntoView({ behavior: reduceMotion ? "auto" : "smooth", block: "start" });
       return;
@@ -1276,7 +1543,7 @@
 
     if (action === "gigs") {
       el.classList.add("center");
-      body.innerHTML = "<p>Here's the work I've been part of.</p>" + feedHTML(POSTS, POSTS.length + " projects");
+      body.innerHTML = "<p>Here's the work I've been part of.</p>" + feedHTML(POSTS, POSTS.length + " projects", "gigs");
       bindFeed(body);
       el.scrollIntoView({ behavior: reduceMotion ? "auto" : "smooth", block: "start" });
       await wait(700);
